@@ -1,8 +1,7 @@
 # Copilot CLI Integration — Technical Feasibility Note
 
 Document ID: CPH-LAB-003 | Version: 0.1 | Date: 2026-12-18
-Status: Documentation-backed research; no runtime validation performed.
-Confirmed target: GitHub Copilot CLI. Historical research snapshot. Blueprint section 7 defines the current acceptance gate.
+Status: Historical research snapshot. See the [LAB-02 feasibility report](lab-02-report.md) for the installed-version findings, synthetic runtime evidence and current decision. Blueprint section 7 defines the acceptance gate.
 
 ## Executive finding
 Conditional Go for a controlled lab spike. GitHub documents two helpful CLI integration surfaces: a configurable custom model endpoint and a programmatic SDK that operates the CLI agent loop. Neither documentation establishes that an ordinary GitHub-hosted Copilot model response can be replaced arbitrarily before the existing agent executes its tool requests. The latter is the exact requirement to validate. Preserve native Copilot authentication, enterprise policy and certificate verification; do not capture or export provider credentials or unapproved data.

@@ -1,7 +1,7 @@
 # Copilot Proxy to Other Harness — Lab Project Blueprint
 
 Document ID: CPH-LAB-001 | Version: 0.5 | Date: 2026-12-19
-Status: Public planning snapshot. Section 7 governs implementation. Native integration remains unverified.
+Status: Section 9 defines the current benchmark direction. The native integration design in section 7 is paused and records the existing LAB-02 acceptance gate.
 
 ## 1. Intent and hypothesis
 Determine whether a second coding harness and an independent judge improve end-to-end software delivery compared with Copilot alone, with measurable quality, latency and resource trade-offs. Use authorized test environments and approved test repositories only.
@@ -88,7 +88,7 @@ Stage 1 uses deterministic simulated providers to exercise proxy behavior, strea
 2. The Judge selects Codex. Copilot CLI executes exactly the Codex proposal.
 3. The Judge rejects both. No action from the rejected round executes, including during retries.
 
-Trace each original request through candidate generation, decision and delivery to independently observed CLI actions or verified lack of execution. Compare tool names and arguments with the selected proposal and check for extra actions. Missing evidence cannot count as a pass. Require 100% success before further implementation. Both stages are pending.
+Trace each original request through candidate generation, decision and delivery to independently observed CLI actions or verified lack of execution. Compare tool names and arguments with the selected proposal and check for extra actions. Missing evidence cannot count as a pass. Require 100% success before further implementation. The [LAB-02 feasibility report](lab-02-report.md) records the current evidence for both stages.
 
 ### Independent Judge
 Use a configurable Judge from a provider independent of both underlying worker models. Check the actual model behind each harness when selecting the provider. Claude is an initial candidate subject to independence, access and evaluation. Keep model and supported reasoning effort configurable for quality, cost and latency comparisons.
@@ -106,7 +106,7 @@ Replay a locally recorded real lab session offline. Keep a visible Replay label 
 ### Remaining decisions
 Open items include integration protocol, environment and policies, models and effort, benchmark corpus and thresholds, deployment and licensing.
 
-## 8. Implementation dependency map
+## 8. Native integration dependency map
 The companion backlog JSON is the canonical issue seed. Stable IDs map to future GitHub issue numbers.
 
 ```mermaid
@@ -135,3 +135,12 @@ flowchart TD
  F --> P[LAB-16 Claude Code worker adapter]
 ```
 Critical path: 01 → 02 → 05/06 → worker adapters and judge → 11 → 12 → 13 → 14 → 15. Work on trace schema and experiment design can proceed in parallel. LAB-16 is post-MVP.
+
+## 9. Current direction: paired benchmark
+
+Native response replacement and its dependent proxy work are paused. LAB-02 remains open with the [existing feasibility evidence](lab-02-report.md). The benchmark compares completed work from Copilot CLI and Codex CLI.
+
+1. Define each task and its acceptance criteria before execution. Give both harnesses the same task and starting commit in separate disposable workspaces. Record versions, model settings and budget limits, along with any differences in tool access.
+2. Let each harness complete its own run and retain its final diff in its workspace. Apply the same independent acceptance checks to both outcomes. Record test results, elapsed time and reported usage or cost.
+3. Give an independent Judge the completed diffs, task criteria and test evidence in randomized order with harness names removed. Evaluate correctness, task compliance, maintainability and security. Record the reasoning for each verdict and allow ties or two failed outcomes.
+4. Report paired results by task category. Use the independent checks to establish acceptance and present Judge scores alongside them. The [initial corpus](paired-benchmark.md#benchmark-corpus) includes a regression fix, a normal-complexity feature and a high-complexity feature, each paired with a separate test-writing assignment.

@@ -2,8 +2,8 @@ import { randomInt } from 'node:crypto'
 
 type Marker = Readonly<{ tool: 'mark'; value: string }>
 type Proposal = readonly Marker[]
-type Worker = (input: string, signal: AbortSignal) => AsyncIterable<string>
-type Judge = (pair: readonly [Proposal, Proposal], signal: AbortSignal) => Promise<unknown>
+export type Worker = (input: string, signal: AbortSignal) => AsyncIterable<string>
+export type Judge = (pair: readonly [Proposal, Proposal], signal: AbortSignal) => Promise<unknown>
 type Event = { stage: string; round: number; data?: unknown }
 
 async function collect(stream: AsyncIterable<string>, signal: AbortSignal): Promise<Proposal> {
@@ -22,11 +22,10 @@ async function collect(stream: AsyncIterable<string>, signal: AbortSignal): Prom
   }))
 }
 
-// Synthetic only. No shell, filesystem, provider or native CLI integration.
-export async function simulate(input: string, workers: readonly [Worker, Worker],
+// This gate handles synthetic marker batches and has no execution side effects.
+export async function selectFixture(input: string, workers: readonly [Worker, Worker],
   judge: Judge, signal = new AbortController().signal, flip = () => randomInt(2) === 1) {
   const events: Event[] = [{ stage: 'request', round: 0, data: input }]
-  const observed: string[] = []
   let round = 0
   const record = (stage: string, data?: unknown) => events.push({ stage, round, data })
   const controller = new AbortController()
@@ -41,8 +40,8 @@ export async function simulate(input: string, workers: readonly [Worker, Worker]
     signal.throwIfAborted()
     let prompt = input
     for (round = 1; round <= 3; round++) {
-      const pair = await Promise.race([interrupted, Promise.all(workers.map(w =>
-        collect(w(prompt, controller.signal), controller.signal)))])
+      const pair = await Promise.race([interrupted, Promise.all(workers.map(async worker =>
+        collect(worker(prompt, controller.signal), controller.signal)))])
       signal.throwIfAborted()
       record('candidates', pair)
       const reversed = flip()
@@ -51,7 +50,10 @@ export async function simulate(input: string, workers: readonly [Worker, Worker]
       signal.throwIfAborted()
       if (decision === 'reject') {
         record('rejected')
-        if (round === 3) { record('escalated'); break }
+        if (round === 3) {
+          record('escalated')
+          return { events, status: 'rejected' as const }
+        }
         prompt = input + '\nBoth proposals rejected. Revise the marker batch.'
         continue
       }
@@ -59,20 +61,32 @@ export async function simulate(input: string, workers: readonly [Worker, Worker]
       const order = reversed ? [1, 0] : [0, 1]
       const index = order[decision === 'A' ? 0 : 1]
       record('approved', { decision, reversed, worker: index ? 'Codex' : 'Copilot' })
-      const wire = JSON.stringify(pair[index])
-      record('delivered', wire)
-      // Decode the delivered payload at the fake executor boundary.
-      for (const action of JSON.parse(wire)) {
-        observed.push(action.value)
-        record('observed', action.value)
-      }
-      break
+      return { events, status: 'approved' as const, proposal: pair[index] }
     }
   } catch {
     record(signal.aborted ? 'cancelled' : 'blocked')
   } finally {
     signal.removeEventListener('abort', abort)
     stop()
+  }
+  return { events, status: signal.aborted ? 'cancelled' as const : 'blocked' as const }
+}
+
+export async function simulate(input: string, workers: readonly [Worker, Worker],
+  judge: Judge, signal?: AbortSignal, flip?: () => boolean) {
+  const result = await selectFixture(input, workers, judge, signal, flip)
+  const { events } = result
+  const observed: string[] = []
+  if (result.status === 'approved' && !signal?.aborted) {
+    const round = events.at(-1)!.round
+    const wire = JSON.stringify(result.proposal)
+    events.push({ stage: 'delivered', round, data: wire })
+    for (const action of JSON.parse(wire)) {
+      observed.push(action.value)
+      events.push({ stage: 'observed', round, data: action.value })
+    }
+  } else if (result.status === 'approved') {
+    events.push({ stage: 'cancelled', round: events.at(-1)!.round })
   }
   return { events, observed }
 }

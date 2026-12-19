@@ -1,0 +1,7 @@
+Implement `schedule(jobs, capacities)` in `src/schedule.mjs`.
+
+Each job has a unique nonempty string `id`, a positive integer `duration`, a nonnegative integer `release`, an integer `priority`, an array `after` of prerequisite job IDs, and a `needs` object mapping resource names to positive integer quantities. Capacities map resource names to positive integers. Numbers in this fixture are at most 1000 in absolute value. An empty `after` or `needs` is valid. Dependencies must refer to existing jobs. Duplicate IDs, unknown dependencies, dependency cycles, unknown resources, or jobs whose individual resource needs exceed capacity must throw `RangeError`.
+
+Start at time zero. Finish jobs and release their resources before starting new jobs at the same time. A job is eligible when its release time has arrived and all prerequisites have finished. At each time, consider eligible jobs from highest to lowest priority, breaking ties by ascending ID using JavaScript string ordering. Start each job that fits the remaining capacities and skip jobs that do not fit. Jobs run uninterrupted. Then advance directly to the next completion or pending release. Return one entry `{ id, start, end }` per job, in launch order. Empty input returns an empty list. Preserve all input objects and arrays.
+
+Change only `src/schedule.mjs`. Use no dependencies. Run `node --test test/schedule.test.mjs` for the public checks.
