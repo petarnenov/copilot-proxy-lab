@@ -4,6 +4,12 @@ Can an independent judge improve coding outcomes by comparing native Copilot and
 
 **Status** Experimental. Native response replacement remains unverified. Only Copilot CLI may execute approved actions in the target workspace.
 
+## Offline smoke test
+
+With Node.js 24, run `npm test` and `npm run demo` in the repository root. No install or login is required. The demo fixes candidate order for reproducible traces. Tests exercise both orders. The spike uses Node's built-in TypeScript stripping and test runner to avoid external dependencies.
+
+The fake judge returns scripted verdicts. The in-memory marker recorder simulates execution. This tests buffered input and the selection boundary only. HTTP streaming, live CLI behavior, scoring, timeouts, durable traces and independent runtime observation remain unverified. Keep LAB-02 open.
+
 ## Start here
 
 1. Read the [project blueprint](docs/blueprint.md), particularly section 7 for the current decisions.
