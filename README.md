@@ -6,6 +6,8 @@ Can an independent judge improve coding outcomes by comparing native Copilot and
 
 The [paired benchmark](docs/paired-benchmark.md) has six prepared tasks covering bug fixes, normal- and high-complexity features, and test writing for all three categories. The first live comparison between Copilot Auto and Codex GPT-6 Luna covered the synthetic regression.
 
+Run `node src/serve-paired-results.ts` with Node.js 24 and open [the local dashboard](http://127.0.0.1:52317/) to see all 18 published results. The dashboard works directly from a fresh clone using the bundled benchmark summaries.
+
 ## Offline smoke test
 
 With Node.js 24, run `npm test` and `npm run demo` in the repository root. No install or login is required. The demo fixes candidate order for reproducible traces. Tests exercise both orders. The spike uses Node's built-in TypeScript stripping and test runner to avoid external dependencies.

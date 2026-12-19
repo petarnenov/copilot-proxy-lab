@@ -19,8 +19,16 @@ type Result = {
   blocked?: string
   checks?: string[]
 }
+type ArchivedRun = {
+  name: string
+  meta: Metadata
+  copilot?: Result
+  codex?: Result
+  review?: { note: string }
+}
 
 const traces = fileURLToPath(new URL('../traces/', import.meta.url))
+const publishedResults = fileURLToPath(new URL('../benchmark/', import.meta.url))
 const names = new Map([
   ['window-union', 'Поправка на дефект в обединяването на интервали'],
   ['window-union-tests', 'Регресионни тестове за обединяване на интервали'],
@@ -124,10 +132,14 @@ function overview(comparisons: Comparison[]) {
 }
 
 async function render() {
-  const entries = await readdir(traces, { withFileTypes: true }).catch(error => {
-    if (error.code === 'ENOENT') return []
-    throw error
-  })
+  const [snapshot, entries] = await Promise.all([
+    json<ArchivedRun[]>(publishedResults, 'published-results.json'),
+    readdir(traces, { withFileTypes: true }).catch(error => {
+      if (error.code === 'ENOENT') return []
+      throw error
+    }),
+  ])
+  const byName = new Map((snapshot ?? []).map(run => [run.name, run]))
   const runs = await Promise.all(entries.filter(entry => entry.isDirectory() && entry.name.startsWith('paired-'))
     .map(async ({ name }) => {
       const directory = join(traces, name)
@@ -138,9 +150,14 @@ async function render() {
         json<Result>(directory, 'codex.json'),
         json<{ note: string }>(directory, 'review.json'),
       ])
-      return { name, meta, copilot, codex, review }
+      const published = byName.get(name)
+      return { name, meta, copilot: copilot ?? published?.copilot,
+        codex: codex ?? published?.codex, review: review ?? published?.review }
     }))
-  const archived = runs.filter(run => run !== undefined)
+  for (const run of runs) {
+    if (run) byName.set(run.name, run)
+  }
+  const archived = [...byName.values()]
     .sort((left, right) => (right.meta.startedAt ?? '').localeCompare(left.meta.startedAt ?? '') ||
       left.name.localeCompare(right.name))
   const baselines = new Map(archived.filter(run => !run.meta.comparisonTo).map(run => [run.name, run]))

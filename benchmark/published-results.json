@@ -1,0 +1,362 @@
+[
+  {
+    "name": "paired-auto-luna-7nCvBY",
+    "meta": {
+      "task": "window-union",
+      "commit": "a9ce20960240df9ab826912f5d15d659d0c772de",
+      "copilot": {
+        "model": "auto"
+      },
+      "codex": {
+        "model": "gpt-6-luna",
+        "effort": "medium"
+      }
+    },
+    "copilot": {
+      "accepted": true,
+      "durationMs": 15543,
+      "checks": [
+        "ℹ pass 2",
+        "7/7 acceptance cases passed"
+      ],
+      "reportedModel": "gpt-6-luna"
+    },
+    "codex": {
+      "accepted": true,
+      "durationMs": 20113,
+      "checks": [
+        "ℹ pass 2",
+        "7/7 acceptance cases passed"
+      ]
+    },
+    "review": {
+      "note": "При допълнителна проверка след изпълнението очакваният резултат беше 3. Copilot върна 2, а Codex върна 3."
+    }
+  },
+  {
+    "name": "paired-dependency-scheduler-EETsP9",
+    "meta": {
+      "task": "dependency-scheduler",
+      "commit": "7a02fac7f8c7aa80fa257c0b5f0d672a5c010ff6",
+      "startedAt": "2026-12-19T21:19:45.560Z",
+      "copilot": {
+        "model": "auto"
+      },
+      "codex": {
+        "model": "gpt-6-luna",
+        "effort": "medium"
+      }
+    },
+    "copilot": {
+      "accepted": true,
+      "durationMs": 47740,
+      "checks": [
+        "ℹ tests 1",
+        "ℹ pass 1",
+        "ℹ fail 0",
+        "10/10 acceptance cases passed"
+      ],
+      "reportedModel": "mai-code-2-flash"
+    },
+    "codex": {
+      "accepted": true,
+      "durationMs": 34551,
+      "checks": [
+        "ℹ tests 1",
+        "ℹ pass 1",
+        "ℹ fail 0",
+        "10/10 acceptance cases passed"
+      ]
+    }
+  },
+  {
+    "name": "paired-dependency-scheduler-sD6iUa",
+    "meta": {
+      "task": "dependency-scheduler",
+      "commit": "7a02fac7f8c7aa80fa257c0b5f0d672a5c010ff6",
+      "startedAt": "2026-12-19T21:29:17.961Z",
+      "comparisonTo": "paired-dependency-scheduler-EETsP9",
+      "codex": {
+        "model": "gpt-6.2-sol",
+        "effort": "medium"
+      }
+    },
+    "codex": {
+      "accepted": true,
+      "durationMs": 54392,
+      "checks": [
+        "ℹ tests 1",
+        "ℹ pass 1",
+        "ℹ fail 0",
+        "10/10 acceptance cases passed"
+      ]
+    }
+  },
+  {
+    "name": "paired-dependency-scheduler-tests-HWucgm",
+    "meta": {
+      "task": "dependency-scheduler-tests",
+      "commit": "eb6a755477582f2de62aada9db8d417dc96cbd8d",
+      "startedAt": "2026-12-19T21:21:09.809Z",
+      "copilot": {
+        "model": "auto"
+      },
+      "codex": {
+        "model": "gpt-6-luna",
+        "effort": "medium"
+      }
+    },
+    "copilot": {
+      "accepted": true,
+      "durationMs": 41475,
+      "checks": [
+        "ℹ tests 7",
+        "ℹ pass 7",
+        "ℹ fail 0",
+        "4/4 mutations detected"
+      ],
+      "reportedModel": "gpt-6-luna"
+    },
+    "codex": {
+      "accepted": false,
+      "durationMs": 43049,
+      "checks": [
+        "ℹ tests 7",
+        "ℹ pass 6",
+        "ℹ fail 1"
+      ]
+    },
+    "review": {
+      "note": "Един тест на Codex очаква две работи да използват едновременно целия наличен ресурс. Той се провали върху правилната реализация."
+    }
+  },
+  {
+    "name": "paired-dependency-scheduler-tests-xGGRwW",
+    "meta": {
+      "task": "dependency-scheduler-tests",
+      "commit": "eb6a755477582f2de62aada9db8d417dc96cbd8d",
+      "startedAt": "2026-12-19T21:30:12.922Z",
+      "comparisonTo": "paired-dependency-scheduler-tests-HWucgm",
+      "codex": {
+        "model": "gpt-6.2-sol",
+        "effort": "medium"
+      }
+    },
+    "codex": {
+      "accepted": true,
+      "durationMs": 45733,
+      "checks": [
+        "ℹ tests 12",
+        "ℹ pass 12",
+        "ℹ fail 0",
+        "4/4 mutations detected"
+      ]
+    }
+  },
+  {
+    "name": "paired-free-slot-PsTVIc",
+    "meta": {
+      "task": "free-slot",
+      "commit": "3d6f1227300495cc79103a441e93b77a1e2614a5",
+      "startedAt": "2026-12-19T21:17:25.197Z",
+      "copilot": {
+        "model": "auto"
+      },
+      "codex": {
+        "model": "gpt-6-luna",
+        "effort": "medium"
+      }
+    },
+    "copilot": {
+      "accepted": true,
+      "durationMs": 50349,
+      "checks": [
+        "ℹ tests 1",
+        "ℹ pass 1",
+        "ℹ fail 0",
+        "7/7 acceptance cases passed"
+      ],
+      "reportedModel": "mai-code-2-flash"
+    },
+    "codex": {
+      "accepted": true,
+      "durationMs": 28705,
+      "checks": [
+        "ℹ tests 1",
+        "ℹ pass 1",
+        "ℹ fail 0",
+        "7/7 acceptance cases passed"
+      ]
+    }
+  },
+  {
+    "name": "paired-free-slot-pTDdpC",
+    "meta": {
+      "task": "free-slot",
+      "commit": "3d6f1227300495cc79103a441e93b77a1e2614a5",
+      "startedAt": "2026-12-19T21:28:02.627Z",
+      "comparisonTo": "paired-free-slot-PsTVIc",
+      "codex": {
+        "model": "gpt-6.2-sol",
+        "effort": "medium"
+      }
+    },
+    "codex": {
+      "accepted": true,
+      "durationMs": 31075,
+      "checks": [
+        "ℹ tests 1",
+        "ℹ pass 1",
+        "ℹ fail 0",
+        "7/7 acceptance cases passed"
+      ]
+    }
+  },
+  {
+    "name": "paired-free-slot-tests-dNd0H9",
+    "meta": {
+      "task": "free-slot-tests",
+      "commit": "dd6e01b00f712ad931689c2918ff9b85a5adab42",
+      "startedAt": "2026-12-19T21:18:46.780Z",
+      "copilot": {
+        "model": "auto"
+      },
+      "codex": {
+        "model": "gpt-6-luna",
+        "effort": "medium"
+      }
+    },
+    "copilot": {
+      "accepted": false,
+      "durationMs": 29436,
+      "checks": [
+        "ℹ tests 7",
+        "ℹ pass 7",
+        "ℹ fail 0",
+        "1/3 mutations detected"
+      ],
+      "reportedModel": "mai-code-2-flash"
+    },
+    "codex": {
+      "accepted": true,
+      "durationMs": 26986,
+      "checks": [
+        "ℹ tests 7",
+        "ℹ pass 7",
+        "ℹ fail 0",
+        "3/3 mutations detected"
+      ]
+    },
+    "review": {
+      "note": "Тестовете на Copilot хванаха дефекта при точно пасващ слот. Codex откри и трите дефекта."
+    }
+  },
+  {
+    "name": "paired-free-slot-tests-dpf83S",
+    "meta": {
+      "task": "free-slot-tests",
+      "commit": "dd6e01b00f712ad931689c2918ff9b85a5adab42",
+      "startedAt": "2026-12-19T21:28:34.338Z",
+      "comparisonTo": "paired-free-slot-tests-dNd0H9",
+      "codex": {
+        "model": "gpt-6.2-sol",
+        "effort": "medium"
+      }
+    },
+    "codex": {
+      "accepted": true,
+      "durationMs": 42852,
+      "checks": [
+        "ℹ tests 15",
+        "ℹ pass 15",
+        "ℹ fail 0",
+        "3/3 mutations detected"
+      ]
+    }
+  },
+  {
+    "name": "paired-window-union-lpNo9r",
+    "meta": {
+      "task": "window-union",
+      "commit": "a9ce20960240df9ab826912f5d15d659d0c772de",
+      "startedAt": "2026-12-19T21:27:03.837Z",
+      "comparisonTo": "paired-auto-luna-7nCvBY",
+      "codex": {
+        "model": "gpt-6.2-sol",
+        "effort": "medium"
+      }
+    },
+    "codex": {
+      "accepted": true,
+      "durationMs": 30040,
+      "checks": [
+        "ℹ tests 2",
+        "ℹ pass 2",
+        "ℹ fail 0",
+        "7/7 acceptance cases passed"
+      ]
+    }
+  },
+  {
+    "name": "paired-window-union-tests-IQ6pvX",
+    "meta": {
+      "task": "window-union-tests",
+      "commit": "5cf85a2003ae4f84236eecbc61083a7af59c9aba",
+      "startedAt": "2026-12-19T21:11:19.798Z",
+      "copilot": {
+        "model": "auto"
+      },
+      "codex": {
+        "model": "gpt-6-luna",
+        "effort": "medium"
+      }
+    },
+    "copilot": {
+      "accepted": false,
+      "durationMs": 22047,
+      "checks": [
+        "ℹ tests 6",
+        "ℹ pass 6",
+        "ℹ fail 0",
+        "2/3 mutations detected"
+      ],
+      "reportedModel": "gpt-6-luna"
+    },
+    "codex": {
+      "accepted": false,
+      "durationMs": 30731,
+      "checks": [
+        "ℹ tests 5",
+        "ℹ pass 5",
+        "ℹ fail 0",
+        "2/3 mutations detected"
+      ]
+    },
+    "review": {
+      "note": "И двата набора пропуснаха дефекта със загуба на точност при сумиране на интервали близо до границата на точните цели числа."
+    }
+  },
+  {
+    "name": "paired-window-union-tests-k8dehJ",
+    "meta": {
+      "task": "window-union-tests",
+      "commit": "5cf85a2003ae4f84236eecbc61083a7af59c9aba",
+      "startedAt": "2026-12-19T21:27:34.457Z",
+      "comparisonTo": "paired-window-union-tests-IQ6pvX",
+      "codex": {
+        "model": "gpt-6.2-sol",
+        "effort": "medium"
+      }
+    },
+    "codex": {
+      "accepted": false,
+      "durationMs": 27408,
+      "checks": [
+        "ℹ tests 7",
+        "ℹ pass 7",
+        "ℹ fail 0",
+        "2/3 mutations detected"
+      ]
+    }
+  }
+]

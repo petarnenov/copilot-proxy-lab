@@ -104,7 +104,7 @@ Replaying the preserved test patches offline showed that both suites detect doub
 
 Prepared fixtures and archives are independent of later runs. For an approved task, `node src/run-paired-benchmark.ts <task-id>` creates a fresh directory under `traces/`, records the run metadata before starting either arm, and writes each result and patch with exclusive file creation. Repeating the same task produces a new archive. This run's evidence is in `traces/paired-window-union-tests-IQ6pvX/`. The first run's patches remain in their original archive.
 
-Run `node src/serve-paired-results.ts` to open a local results view at `http://127.0.0.1:52317/`. The view rereads each run's summary on every page load. Refresh the browser to see newly archived runs. The server exposes the rendered page only.
+Run `node src/serve-paired-results.ts` with Node.js 24 and open `http://127.0.0.1:52317/`. A fresh clone displays the 18 results from the reviewed [published snapshot](../benchmark/published-results.json). The snapshot contains model settings, acceptance counts, elapsed times and reviewed notes for the synthetic tasks. Patches, provider usage details and other execution records stay in the local `traces/` directory. The view rereads the snapshot and any local runs on every page load. It shows each archive once and displays new local attempts alongside the published ones. The server exposes the rendered page only.
 
 ## Remaining four live tasks
 
