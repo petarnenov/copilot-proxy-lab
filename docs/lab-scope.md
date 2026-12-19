@@ -1,11 +1,11 @@
-# Lab boundaries
+# Lab execution and data
 
-## Offline stage
+## Offline fixtures
 
-Use Node.js 24 and deterministic synthetic fixtures in an isolated checkout. No provider calls, credentials, actual shell execution, external workspaces or production data. Record only synthetic events in memory. The simulated executor may record a marker only.
+The Node.js fixture tests use deterministic workers, a scripted Judge and an in-memory marker observer. The standalone Copilot CLI smoke test uses offline mode, a loopback HTTP endpoint and disposable configuration. [LAB-02 evidence](lab-02-report.md)
 
-## Live stage (pending)
+## Live runs
 
-Document approval for the test machine, disposable repository, provider accounts, endpoints, allowed tools and budget before connection. Use supported authentication outside the repository. Never log secrets, authorization headers, cookies, personal data or proprietary content. Do not publish raw sessions. Keep replay data local and sanitized.
+The hosted smoke test and paired benchmark used signed-in CLIs, native service routes and disposable repositories containing synthetic data. The hosted smoke test disabled tools. The paired benchmark gave each harness a separate checkout at the same starting commit. The independent evaluator ran locally with network access and file writes disabled. [Benchmark guide](paired-benchmark.md)
 
-Fail closed on unavailable judging or unresolved execution state. If native pre-execution selection is unsupported, report LAB-02 as failed and pause for a design decision.
+The published snapshot contains reviewed result summaries. Patches and provider usage details are kept in local archives under `traces/`, which Git ignores.

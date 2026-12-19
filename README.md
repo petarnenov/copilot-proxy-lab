@@ -1,29 +1,21 @@
 # Copilot Proxy Lab
 
-Can an independent judge improve coding outcomes by comparing native Copilot and Codex proposals before execution?
+Compare Copilot CLI and Codex CLI on the same synthetic coding tasks using independent acceptance checks.
 
-**Status** Native response replacement is paused. The active direction is a paired benchmark in which Copilot CLI and Codex CLI complete the same tasks in isolated workspaces and an independent Judge evaluates the finished results. See the [paired benchmark design](docs/blueprint.md#9-current-direction-paired-benchmark) and the [LAB-02 feasibility report](docs/lab-02-report.md).
+The [benchmark implementation](docs/blueprint.md#current-direction-paired-benchmark) runs each CLI in a separate disposable Git workspace from the same starting commit. It scores the completed edits, keeps local run archives and serves a results dashboard.
 
-The [paired benchmark](docs/paired-benchmark.md) has six prepared tasks covering bug fixes, normal- and high-complexity features, and test writing for all three categories. The first live comparison between Copilot Auto and Codex GPT-6 Luna covered the synthetic regression.
+The [paired benchmark](docs/paired-benchmark.md) covers six synthetic JavaScript tasks, with three implementation tasks and three matching test-writing tasks. In the published round, Codex GPT-6.2 Sol passed 5/6 tasks, while Copilot Auto and Codex GPT-6 Luna each passed 4/6. Each configuration has one scored attempt per task.
 
-Run `node src/serve-paired-results.ts` with Node.js 24 and open [the local dashboard](http://127.0.0.1:52317/) to see all 18 published results. The dashboard works directly from a fresh clone using the bundled benchmark summaries.
+Run `node src/serve-paired-results.ts` with Node.js 24 and open [the local dashboard](http://127.0.0.1:52317/) to see the 18 published results. The dashboard works directly from a fresh clone without a provider login. See the [benchmark guide](docs/paired-benchmark.md#view-the-results) for dashboard and archive details.
 
-## Offline smoke test
+## Run the benchmark
+
+Follow the [benchmark guide](docs/paired-benchmark.md#benchmark-corpus) to prepare a task and evaluate the edited file. To run an approved live comparison on macOS, install and sign in to both CLIs, then run `node src/run-paired-benchmark.ts <task-id>` with Node.js 24. See the [lab boundaries](docs/lab-scope.md) for what to record and publish.
+
+## Offline feasibility checks
 
 With Node.js 24, run `npm test` and `npm run demo` in the repository root. No install or login is required. The demo fixes candidate order for reproducible traces. Tests exercise both orders. The spike uses Node's built-in TypeScript stripping and test runner to avoid external dependencies.
 
-Run `node --test test/fixture-gateway.test.ts` to exercise the in-process Chat Completions request, SSE tool calls, cancellation, and a second model request with correlated tool results. The Judge returns scripted verdicts. A separate fixture client decodes the wire response before recording markers in memory. LAB-02 stays open.
+Run `node --test test/fixture-gateway.test.ts` for the offline request, streaming, cancellation and tool-result fixtures. With Copilot CLI installed, run `node src/copilot-loopback.ts` for a loopback text-streaming smoke test using offline mode and disposable configuration.
 
-With Copilot CLI installed, run `node src/copilot-loopback.ts` to verify text streaming over loopback HTTP using Copilot's offline mode and a disposable configuration. Native tool execution and provider scoring remain unverified.
-
-## Start here
-
-1. Read the [project blueprint](docs/blueprint.md), particularly section 7 for the current decisions.
-2. Review [CLI integration feasibility](docs/cli-feasibility.md) and [lab boundaries](docs/lab-scope.md).
-3. Follow [LAB-01](https://github.com/petarnenov/copilot-proxy-lab/issues/1) and [the backlog](https://github.com/petarnenov/copilot-proxy-lab/issues).
-
-## Native integration acceptance gate
-
-Both the simulated and live stages must demonstrate Copilot selection, Codex selection and rejection of both proposals. Record the observed actions independently. Stop on any mismatch. A synthetic pass alone cannot establish native CLI compatibility.
-
-Keep credentials, proprietary code, real traces and personal data out of this public repository.
+The [LAB-02 report](docs/lab-02-report.md) records the fixture results, CLI interface inspection and Copilot smoke tests.

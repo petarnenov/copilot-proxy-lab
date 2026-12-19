@@ -2,11 +2,11 @@
 
 The pilot compares Copilot CLI and Codex CLI on six synthetic JavaScript tasks. The configurations are **Copilot Auto**, **Codex GPT-6 Luna** at **medium**, and **Codex GPT-6.2 Sol** at **medium**. Keep the requested settings and any runtime-reported model identifiers in the evidence. [GitHub CLI model reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#supported-models) · [Codex model reference](https://learn.chatgpt.com/docs/models?surface=cli)
 
-The harnesses retain their native instruction scaffolding, tool interfaces and scheduling. Copilot also selects its own model and reasoning settings. Provider routing, token accounting and reasoning compute can differ. The live results cover one paired attempt for each of the six tasks.
+The harnesses retain their native instruction scaffolding, tool interfaces and scheduling. Copilot also selects its own model and reasoning settings. Provider routing, token accounting and reasoning compute can differ. The published results contain one Copilot Auto and Codex Luna pair and one Codex Sol follow-up per task. Acceptance comes from independent tests. The pilot ran without an external Judge.
 
 ## Results at a glance
 
-Codex Sol had the highest acceptance score in this round with **5/6** tasks passed. Copilot Auto and Codex Luna tied at **4/6**. The [local dashboard](http://127.0.0.1:52317/) highlights pass and fail results and links each result to the archived attempt details.
+Codex Sol had the highest acceptance score in this round with **5/6** tasks passed. Copilot Auto and Codex Luna tied at **4/6**.
 
 | Task | Copilot Auto | Codex Luna | Codex Sol 6.2 |
 | --- | --- | --- | --- |
@@ -19,9 +19,21 @@ Codex Sol had the highest acceptance score in this round with **5/6** tasks pass
 
 All three regression suites missed the precision loss when summing disjoint intervals. Copilot's free-slot suite missed the empty booking and out-of-range booking defects. One of Luna's scheduler tests expected two jobs to use all available CPU units simultaneously. Its suite failed on the reference before mutation scoring.
 
+## View the results
+
+Start the dashboard from the repository root with Node.js 24.
+
+```sh
+node src/serve-paired-results.ts
+```
+
+Open [the local dashboard](http://127.0.0.1:52317/). It runs without a provider login and reads all 18 results from the [published snapshot](../benchmark/published-results.json) in a fresh clone. The matrix links to attempt summaries on the same page. It shows the latest evaluated attempt per configuration and task, comparing results from a common starting commit. A configuration needs results for all six tasks to qualify for the ranking.
+
+The server rereads the snapshot and any local runs on each page load. Local runs with the same archive name update the corresponding published entry. Sol follow-ups appear with their baseline when the task and starting commit match. The server serves the rendered page, while patches, provider usage details and other execution records stay in the local `traces/` directory.
+
 ## Benchmark corpus
 
-The corpus implements the six categories in [blueprint section 5.1](blueprint.md#51-confirmed-benchmark-coverage). Each task has a standalone prompt, comparable starting commits, a single permissible edit path, and acceptance evidence.
+Each task has a standalone prompt, a shared starting commit for all configurations, one permitted edit path and independent acceptance checks.
 
 | Category | Task ID | Assignment | Offline gate |
 | --- | --- | --- | --- |
@@ -32,7 +44,7 @@ The corpus implements the six categories in [blueprint section 5.1](blueprint.md
 | High-complexity feature | `dependency-scheduler` | Build an event-driven scheduler with prerequisites, release times, priorities, and shared resource limits. | Public test and 10 independent cases. |
 | High-complexity feature tests | `dependency-scheduler-tests` | Test scheduling order, dependencies, contention, resource backfill and invalid input. | Tests pass on the reference and detect 4 faulty variants. |
 
-Prepare each task in a fresh pair of workspaces. Use the same task ID for its evaluation. Preserve the evaluator material outside each prepared workspace.
+Prepare each task in a fresh pair of workspaces with Node.js 24 and Git. The preparation command prints the workspace paths and their shared starting commit as JSON. After a candidate edits its assigned file, use the same task ID for evaluation. The evaluator requires macOS and `/usr/bin/sandbox-exec`. Keep the evaluator material outside each prepared workspace.
 
 ```sh
 node src/prepare-paired-benchmark.ts dependency-scheduler-tests
@@ -49,32 +61,19 @@ The starting implementation double-counts overlap. The independent checks pass t
 
 On macOS, run `node src/evaluate-paired-benchmark.ts <workspace> <starting-commit>` for each candidate. The evaluator checks the Git state first and then runs both test suites with the sandbox enabled.
 
-## Original matched-model attempt
+## Initial Copilot model check
 
-The original configuration requested `gpt-6.2-sol` with `medium` on both CLIs, using their respective native providers. Model availability depends on the signed-in accounts and policies. The plan was to stop the pair if either account denied the selected model or effort.
-
-| Arm | Native CLI settings |
-| --- | --- |
-| Copilot CLI 1.0.114 | `--model gpt-6.2-sol --reasoning-effort medium`, new prompt-mode session, session-local tool restrictions, built-in and configured MCP servers disabled, sync off, and a soft 30 AI credit cap. |
-| Codex CLI 0.179.0 | `-m gpt-6.2-sol -c 'model_reasoning_effort="medium"'`, new ephemeral exec session, workspace-write sandbox, no approvals, web search disabled, and subagents disabled. |
-
-Use the exact task file as the prompt for each arm. Give each a three-minute wall-clock limit, with one run per arm and no model substitution. Record the observed exit, duration, changed paths, test results and provider-reported usage. Each provider's subscription usage is reported in its own units.
-
-The project owner approved this first run on the current lab machine using the two existing signed-in accounts and their native endpoints. The approval allows reads, edits to the solution, and local tests in disposable repositories. It covers one synthetic task per CLI, the three-minute limits, the Copilot soft cap, and usage under the existing Codex plan without a hard CLI credit cap. It does not cover an external Judge invocation.
-
-## First live attempt
-
-The two repositories started at commit `a9ce20960240df9ab826912f5d15d659d0c772de`. Copilot CLI reported that `gpt-6.2-sol` was unavailable under the active account and exited with code 1 after about 2.1 seconds. Its usage report showed zero user requests, zero premium request cost and zero input and output tokens. The worktree had no changes. The pair stopped before the Codex arm started, as agreed. There is no live task outcome to compare.
+The two repositories started at commit `a9ce20960240df9ab826912f5d15d659d0c772de`. Copilot CLI 1.0.114 received `--model gpt-6.2-sol --reasoning-effort medium` and reported that the model was unavailable under the active account. It exited with code 1 after about 2.1 seconds. Its usage report showed zero user requests, zero premium request cost and zero input and output tokens. The worktree had no changes. The run stopped before invoking Codex.
 
 ## Copilot account catalog check
 
 The installed Copilot CLI 1.0.114 was connected to the standard GitHub service using the same signed-in environment as the smoke test. An ACP version 1 session advertised only `auto` in both its available models and model configuration options. Each list contained two entries with the same `auto` ID. The catalog check sent no generation prompt and observed no tool activity. The SDK cross-check could not connect to this CLI version because of a protocol version mismatch.
 
-This account check confirms the advertised selection is Auto. It does not confirm access to a pinned common model or a shared reasoning setting. The benchmark can compare the products as configured if Auto routing is accepted for the Copilot arm, or use accounts that advertise the same named model when the goal is to control the model variable. [GitHub Copilot CLI ACP documentation](https://docs.github.com/en/copilot/reference/copilot-cli-reference/acp-server)
+The subsequent paired runs used the advertised Copilot Auto setting. [GitHub Copilot CLI ACP documentation](https://docs.github.com/en/copilot/reference/copilot-cli-reference/acp-server)
 
-## Approved product comparison
+## First paired task
 
-The project owner selected Copilot Auto and Codex GPT-6 Luna (`gpt-6-luna`) for one live run of the same fixture per CLI. Copilot uses the account's default Auto routing and effort. Codex requests medium effort. The approved endpoints, workspaces, allowed operations, three-minute limits and 30-credit Copilot soft cap apply. These settings compare the two configured products on the task. [Codex model reference](https://learn.chatgpt.com/docs/models?surface=cli)
+Copilot CLI 1.0.114 used the account's Auto routing and effort. Codex CLI 0.179.0 requested GPT-6 Luna (`gpt-6-luna`) at medium effort. Both had a three-minute limit, and Copilot had a soft cap of 30 AI credits. Each CLI used the same task prompt and its native service route. [Codex model reference](https://learn.chatgpt.com/docs/models?surface=cli)
 
 ### Results
 
@@ -93,7 +92,7 @@ The two sanitized patches are stored locally under the ignored `traces/paired-au
 
 ## Separate live run for regression-test writing
 
-The project owner authorized only the next task, `window-union-tests`, with the same model settings, accounts, three-minute limits and 30-credit Copilot soft cap. Both arms started at commit `5cf85a2003ae4f84236eecbc61083a7af59c9aba`. Each changed only the assigned test file.
+Both arms used the same model settings, accounts and limits and started at commit `5cf85a2003ae4f84236eecbc61083a7af59c9aba`. Each changed only the assigned test file.
 
 | Arm | Tests passing on the reference | Faulty variants detected | CLI wall time | Accepted |
 | --- | ---: | ---: | ---: | --- |
@@ -102,15 +101,15 @@ The project owner authorized only the next task, `window-union-tests`, with the 
 
 Replaying the preserved test patches offline showed that both suites detect double-counting and missing sorting. Both suites miss precision loss when summing disjoint windows near the safe integer limit. The declared gate requires detection of all three faults.
 
-Prepared fixtures and archives are independent of later runs. For an approved task, `node src/run-paired-benchmark.ts <task-id>` creates a fresh directory under `traces/`, records the run metadata before starting either arm, and writes each result and patch with exclusive file creation. Repeating the same task produces a new archive. This run's evidence is in `traces/paired-window-union-tests-IQ6pvX/`. The first run's patches remain in their original archive.
+This run's evidence is in `traces/paired-window-union-tests-IQ6pvX/`.
 
-Run `node src/serve-paired-results.ts` with Node.js 24 and open `http://127.0.0.1:52317/`. A fresh clone displays the 18 results from the reviewed [published snapshot](../benchmark/published-results.json). The snapshot contains model settings, acceptance counts, elapsed times and reviewed notes for the synthetic tasks. Patches, provider usage details and other execution records stay in the local `traces/` directory. The view rereads the snapshot and any local runs on every page load. It shows each archive once and displays new local attempts alongside the published ones. The server exposes the rendered page only.
+## All six paired outcomes
 
-## Remaining four live tasks
-
-The project owner requested the remaining four pairs in sequence after reviewing the first two results. Each pair uses fresh synthetic workspaces, Copilot Auto and Codex GPT-6 Luna at medium, the existing signed-in accounts and native endpoints, and the established three-minute limit per CLI and 30-credit Copilot soft cap. Each CLI receives one attempt per task. The run treats unmet acceptance criteria as benchmark results and stops for CLI or infrastructure failures. It does not invoke an external Judge.
+The four feature and feature-test pairs ran after the two overlapping-window tasks. Each pair used fresh synthetic workspaces, Copilot Auto and Codex GPT-6 Luna at medium, a three-minute limit per CLI and a 30-credit Copilot soft cap.
 
 All six paired tasks completed. Times include the CLI process from start to exit. Test-writing tasks require the submitted tests to pass on the reference implementation before evaluating their ability to detect defects.
+
+To repeat an approved pair on macOS, use `node src/run-paired-benchmark.ts <task-id>` with both CLIs installed and signed in. The runner creates fresh workspaces and a new archive under `traces/`. It records the run metadata before invoking either CLI and saves each result and available patch. A rejected patch is recorded as a benchmark result. A CLI error, unavailable model or timeout stops the run before any remaining arm starts.
 
 | Task | Copilot Auto | Copilot time | Codex Luna (medium) | Codex time |
 | --- | --- | ---: | --- | ---: |
@@ -129,13 +128,11 @@ Copilot Auto resolved to GPT-6 Luna on the overlapping-window tasks and the sche
 
 The four new archives are `traces/paired-free-slot-PsTVIc/`, `traces/paired-free-slot-tests-dNd0H9/`, `traces/paired-dependency-scheduler-EETsP9/`, and `traces/paired-dependency-scheduler-tests-HWucgm/`. Each contains its own run metadata, results, reported usage and both patches.
 
-An independent Judge can compare blinded diffs and acceptance results once a separate third-model provider is approved. Keep harness names, runtime identifiers and timing out of the Judge inputs. Allow a tie or two failing outcomes.
-
 ## Codex GPT-6.2 Sol follow-up
 
-The project owner requested one native Codex run per task with `gpt-6.2-sol` and medium effort across the six existing synthetic tasks. The follow-up uses the signed-in Codex account, fresh disposable copies of the original starting commits, the existing three-minute CLI limit and network restrictions for agent tools. The same independent evaluator scores each patch. This run uses the existing Codex plan and invokes no external Judge.
+Each of the six tasks had one native Codex follow-up with `gpt-6.2-sol` and medium effort. The runs used fresh disposable copies of the original starting commits, the same three-minute CLI limit and network restrictions for agent tools. The same independent evaluator scored each patch.
 
-Run `node src/run-paired-benchmark.ts <task-id> --codex-sol <baseline-archive>` for each approved task. The runner verifies the task ID and starting commit against the original archive and writes the new attempt to a fresh directory. The dashboard groups attempts with their baseline via the archive ID.
+Run `node src/run-paired-benchmark.ts <task-id> --codex-sol <baseline-archive>` for each approved task. Pass the directory name of a local paired archive under `traces/`. The runner reads its `run.json`, verifies the task ID and starting commit against the prepared fixture, and writes the new attempt to a fresh directory.
 
 All six Codex CLI runs completed with the requested model and effort settings. The CLI JSONL recorded completed turns and token usage. It did not independently identify the served model. Refresh the dashboard at `http://127.0.0.1:52317/` to see each Sol row beside the original results.
 
